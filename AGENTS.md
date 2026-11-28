@@ -131,7 +131,7 @@ computation happens once per build, not per render:
 | `hikes.json`, `races.json`, `publications.json`, `aboutMe.json` | Hand-authored content, migrated out of the old `.ts` files |
 | `blog.js` | Merges `blog_posts_meta.json` + `blog_posts_content.json`; series parsing, emoji, reading time, sorting, the `all` / `listed` split, each series post's `seriesPrevious` / `seriesNext`, and a build failure on an unknown series name or a duplicate part (#555) |
 | `books.js` | Splits `all_books_flattened.json` by shelf and groups read books by year. Exports only `readByYear` and `currentlyReading`; the to-read shelf is deliberately not shown |
-| `outdoors.js` | Hikes and races, sorted newest first; the 46er count and the upcoming-race list; each gallery image's width and height, read from its WebP header (#557) |
+| `outdoors.js` | Hikes and races, sorted newest first; the 46er count and the upcoming-race list; each carousel image's width and height, read from its WebP header (#557) |
 | `news.js` | The home page News list: the 5 newest dated items across listed blog posts, publications, hikes, past races and `milestones.json`. Books are left out on purpose |
 | `milestones.json` | Hand-authored one-off events for News that no other file records, e.g. job changes |
 | `site.js` | Site title, description, canonical URL, author, role, ClustrMaps script src |
@@ -188,17 +188,25 @@ Shared markup lives in `src/_includes/` as layouts and partials:
   `icons/<icon>.svg` by name. Used by both the sidebar and the top bar
 - `icons/*.svg` - The three inlined social icons (#536): `github`,
   `linkedin`, `google-scholar`. Named by `icon` in `src/_data/nav.js`
-- `gallery.njk` - The `gallery()` macro behind the Running and Hiking photo
-  strips: a CSS scroll-snap row, no JavaScript
+- `carousel.njk` - The `carousel()` macro behind the Running and Hiking photos
+  (#564): one photo at a time in a fixed-ratio box beside the entry's text, with
+  ‹ › buttons and a counter. The markup is a scroll-snap track that still swipes
+  with JavaScript off; `src/js/carousel.js` adds the controls. No arrow-key
+  handling on purpose: with dozens of carousels on a page there is no single one
+  the keys could mean, so keyboard users Tab to the buttons
 - `series-nav.njk` - The previous and next parts of a series, each with its part
   number (#555). Included above and below the body of a series post; reads
   `post.seriesPrevious` and `post.seriesNext`, and leaves a line out at either end
 - `hash-redirect.njk` - The old-hash-URL redirect script (#518), included on `/` only
 
 #501 ruled that not every old shared component needed an equivalent.
-`SkeletonLoader.vue` went (nothing loads on a static site), and the JavaScript
-image carousel became a CSS scroll-snap gallery in `_outdoors.scss` (#541), so
-the Running and Hiking galleries ship no JavaScript at all.
+`SkeletonLoader.vue` went (nothing loads on a static site). The JavaScript image
+carousel first became a multi-photo CSS scroll-snap strip (#541), but that left
+every photo small, so #564 brought back a one-photo-at-a-time carousel beside
+the text. It is the site's only script of its own: `src/js/carousel.js`, about
+40 lines, passthrough-copied to `/js/` and loaded only by pages that set
+`carouselScript: true`. Those two pages also set `wide: true`, which gives
+`.layout--wide` a 66rem content column instead of 46rem.
 
 ### Styling System
 
@@ -212,7 +220,7 @@ The partials, all `@use`d from `main.scss`:
 - `_article.scss` - GitHub-flavoured styling for rendered markdown bodies
   (blog posts). Standalone, references no tokens
 - `_bookshelf.scss` - the Bookshelf grid and book covers
-- `_outdoors.scss` - the Running and Hiking pages, including the scroll-snap galleries
+- `_outdoors.scss` - the Running and Hiking pages, including the photo carousel
 - `_publications.scss` - the Publications list
 
 The design system (tokens, fluid type scale, the left-right layout shell) landed
@@ -448,6 +456,7 @@ so it must stay in the passthrough copy list.
 - Fonts (`src/assets/fonts`) → `fonts/`, which the `@font-face` rules in
   `main.scss` and the `<link rel="preload">` in `base.njk` both point at
 - Publications → `publications/`
+- Browser scripts (`src/js`) → `js/`: just `carousel.js`, linted with browser globals
 - Running images → `running-images/`
 - Hiking images → `hiking-images/`
 - Blog images (`src/blog/content/images`) → `blog-images/`
@@ -474,6 +483,7 @@ against the real nested paths (#544). What runs:
 - Every blog post URL in the sitemap is built with a body (most posts are
   unlisted, so the index alone doesn't cover them)
 - A series post links the previous and next parts of its series, and the first part has no previous link
+- A photo carousel steps forward and back with its buttons and wraps at both ends, on desktop and at 390px
 - Every old hash URL redirects to its real path, `/sitemap.xml` has no hash URLs,
   and `/404.html` renders
 - Any `console.error`, uncaught exception, or failed same-origin request
@@ -629,6 +639,6 @@ npm run sync-articles      # Sync blog content
 
 ---
 
-**Last Updated**: 2026-10-12
+**Last Updated**: 2026-11-28
 **Eleventy Version**: 3.1.6
 **Node Version**: 20+ required by Eleventy and Playwright; both Node workflows pin 24

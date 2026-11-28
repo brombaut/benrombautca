@@ -1,0 +1,37 @@
+{#
+  One photo at a time, beside the entry's text, with ‹ › buttons and a counter
+  (#564). It brings back the old ImageCarousel.vue that #541 replaced with a
+  multi-photo scroll strip.
+
+  The markup alone is a scroll-snap track where every slide is the full width,
+  so it still works by swiping (or with the scrollbar) when JavaScript is off.
+  /js/carousel.js reveals the controls, hides the scrollbar and keeps the
+  counter in step. The buttons are the keyboard route, so arrow keys are left
+  alone: a page with 37 carousels has no single one they could mean.
+
+  Each photo is contained in a fixed-ratio box, so portrait and landscape both
+  show uncropped and the page doesn't move between slides. Race photos have
+  captions, shown under their own slide; hike photos don't, so their alt text
+  falls back to the entry name.
+#}
+{% macro carousel(images, label) %}
+  {% if images.length %}
+    <div class="carousel">
+      <div class="carousel__track" role="group" aria-roledescription="carousel" aria-label="{{ label }}: photos" tabindex="0">
+        {% for img in images %}
+          <figure class="carousel__slide" aria-label="Photo {{ loop.index }} of {{ images.length }}">
+            <img src="/{{ img.src }}" alt="{{ img.caption or label }}" width="{{ img.width }}" height="{{ img.height }}" loading="lazy" decoding="async">
+            {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+          </figure>
+        {% endfor %}
+      </div>
+      {% if images.length > 1 %}
+        <div class="carousel__controls" hidden>
+          <button type="button" class="carousel__button" data-step="-1" aria-label="Previous photo">&lsaquo;</button>
+          <span class="carousel__count" aria-live="polite">1 / {{ images.length }}</span>
+          <button type="button" class="carousel__button" data-step="1" aria-label="Next photo">&rsaquo;</button>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}

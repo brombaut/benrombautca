@@ -26,7 +26,9 @@
 <body>
   {% include "topbar.njk" %}
 
-  <div class="layout">
+  {# `wide: true` in front matter gives the photo-heavy pages a wider content
+     column, so a carousel can sit beside the text at a useful size (#564). #}
+  <div class="layout{% if wide %} layout--wide{% endif %}">
     {% include "sidebar.njk" %}
 
     <main class="content">
@@ -34,7 +36,8 @@
     </main>
   </div>
 
-  <script type="text/javascript" id="clustrmaps" src="{{ site.clustrmapsSrc }}"></script>
+{% if carouselScript %}  <script src="/js/carousel.js" defer></script>
+{% endif %}  <script type="text/javascript" id="clustrmaps" src="{{ site.clustrmapsSrc }}"></script>
 </body>
 
 </html>

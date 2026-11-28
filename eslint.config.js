@@ -44,4 +44,15 @@ module.exports = [
       "no-console": "off",
     },
   },
+  // Browser scripts shipped to the site as-is, not run by Node.
+  {
+    files: ["src/js/**/*.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        document: "readonly",
+        window: "readonly",
+      },
+    },
+  },
 ];

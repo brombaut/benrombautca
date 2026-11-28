@@ -3,15 +3,19 @@ layout: base.njk
 title: Hiking
 description: Some of the hikes I've done over the years.
 permalink: /hiking/
+wide: true
+carouselScript: true
 ---
-{% from "gallery.njk" import gallery %}
+{% from "carousel.njk" import carousel %}
 
 {% macro hikeEntry(hike) %}
-  <article class="entry">
-    <h3 class="entry__title">{{ hike.name }}</h3>
-    <p class="entry__meta">{{ hike.date | longDate }} &middot; {{ hike.location }}{% if hike.images.length %} &middot; {{ hike.images.length }} photos{% endif %}</p>
-    {{ hike.description | safe }}
-    {{ gallery(hike.images, hike.name) }}
+  <article class="entry{% if hike.images.length %} entry--photos{% endif %}">
+    <div class="entry__text">
+      <h3 class="entry__title">{{ hike.name }}</h3>
+      <p class="entry__meta">{{ hike.date | longDate }} &middot; {{ hike.location }}{% if hike.images.length %} &middot; {{ hike.images.length }} photos{% endif %}</p>
+      {{ hike.description | safe }}
+    </div>
+    {{ carousel(hike.images, hike.name) }}
   </article>
 {% endmacro %}
 

@@ -31,6 +31,8 @@ module.exports = function eleventyConfig(config) {
   config.addPassthroughCopy({ "src/assets/images": "images" });
   config.addPassthroughCopy({ "src/assets/fonts": "fonts" });
   config.addPassthroughCopy({ "src/assets/publications": "publications" });
+  // The site's only script: the Running and Hiking carousels (#564).
+  config.addPassthroughCopy({ "src/js": "js" });
   config.addPassthroughCopy({ "src/running/running-images": "running-images" });
   config.addPassthroughCopy({ "src/hiking/hiking-images": "hiking-images" });
   config.addPassthroughCopy({ "src/blog/content/images": "blog-images" });

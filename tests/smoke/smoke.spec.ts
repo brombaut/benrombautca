@@ -245,7 +245,7 @@ test("the bookshelf renders books grouped by year", async ({ page }) => {
   await page.waitForLoadState("networkidle");
 });
 
-test("hiking and running render their entries and scroll galleries internally", async ({ page }) => {
+test("hiking and running render their entries with a photo carousel", async ({ page }) => {
   await page.goto("/hiking/");
   expect(await page.locator(".entry").count()).toBe(37);
   // One tick per Adirondack peak, the filled ones counted from the data layer.
@@ -254,17 +254,41 @@ test("hiking and running render their entries and scroll galleries internally", 
 
   await page.goto("/running/");
   expect(await page.locator(".entry").count()).toBe(6);
-  // The image strip must scroll inside itself, not widen the page.
-  const gallery = page.locator(".gallery").first();
-  const scrolls = await gallery.evaluate((el) => el.scrollWidth > el.clientWidth);
-  expect(scrolls, "gallery scrolls horizontally").toBe(true);
   expect(await horizontalOverflow(page), "no horizontal page scroll").toBeLessThanOrEqual(0);
   await page.waitForLoadState("networkidle");
 });
 
-// Gallery photos display at most 18rem tall, so anything past 800px is wasted
-// bytes. Full-resolution originals (several MB each) once slipped in and stalled
-// the top of the hiking page; scripts/reduce_image_size.py shrinks them.
+// #564. One photo at a time; carousel.js reveals the buttons and keeps the
+// counter in step, and both ends wrap around.
+test("a photo carousel steps through its photos with its buttons", async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 900 }, MOBILE]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/running/");
+    const carousel = page.locator(".carousel").first();
+    const track = carousel.locator(".carousel__track");
+    const count = carousel.locator(".carousel__count");
+    const total = await track.locator(".carousel__slide").count();
+    expect(total).toBeGreaterThan(1);
+
+    await expect(count).toHaveText(`1 / ${total}`);
+    await carousel.getByRole("button", { name: "Next photo" }).click();
+    await expect(count).toHaveText(`2 / ${total}`);
+    // Exactly one slide's width along, so one whole photo shows.
+    const { left, width } = await track.evaluate((el) => ({ left: el.scrollLeft, width: el.clientWidth }));
+    expect(Math.abs(left - width)).toBeLessThanOrEqual(1);
+
+    await carousel.getByRole("button", { name: "Previous photo" }).click();
+    await carousel.getByRole("button", { name: "Previous photo" }).click();
+    await expect(count).toHaveText(`${total} / ${total}`);
+    expect(await horizontalOverflow(page), "no horizontal page scroll").toBeLessThanOrEqual(0);
+  }
+  await page.waitForLoadState("networkidle");
+});
+
+// Carousel photos display at most about 34rem across, which an 800px file
+// covers, so anything bigger is mostly wasted bytes. Full-resolution originals
+// (several MB each) once slipped in and stalled the top of the hiking page;
+// scripts/reduce_image_size.py shrinks them.
 const MAX_GALLERY_IMAGE_BYTES = 1024 * 1024;
 
 test("gallery images have been resized for the web", () => {

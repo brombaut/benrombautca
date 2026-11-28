@@ -133,6 +133,12 @@ hr {
   padding: var(--outer);
 }
 
+// Running and Hiking set `wide: true`, which widens the content column so the
+// photo carousel beside each entry's text is big enough to matter (#564).
+.layout--wide {
+  --content-max: 66rem;
+}
+
 .sidebar {
   position: sticky;
   top: var(--outer);
