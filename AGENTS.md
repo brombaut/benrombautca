@@ -84,7 +84,8 @@ benrombautca/
 │   ├── diagrams/              # Blog diagram generators (Python -> SVG + PNG)
 │   ├── sync_bookshelf.sh      # Local bookshelf sync script
 │   ├── sync_articles.sh       # Local articles sync script
-│   ├── sync_agents_config.sh  # Copies the unlisted /agents-config/ page from the agents repo and pushes it
+│   ├── sync_agents_config.sh  # Updates the unlisted /agents-config/ page and its blog post from the agents repo, then pushes
+│   ├── agents_config_post.py  # Writes that post's Markdown from the page; never edit the post by hand
 │   └── *.py                   # Image utilities, all run by hand (nothing calls them)
 ├── src/                        # Eleventy input directory
 │   ├── _data/                 # Global data: JSON content + derived JS data files

@@ -156,6 +156,74 @@
   .at { color: #424242; }                  // attributes
   .er { color: #8c8c8c; }                  // parse errors
 
+  // --- collapsible sections ------------------------------------------------
+
+  // The agent setup post, whose HTML comes from the /agents-config/ page.
+  // Long commands and paths wrap, so an open section still fits a phone.
+  details {
+    overflow-wrap: anywhere;
+  }
+
+  details > summary {
+    cursor: pointer;
+  }
+
+  .rule {
+    border-bottom: 1px solid var(--tertiary);
+  }
+
+  .rule > summary {
+    padding: 0.6rem 0;
+    font-weight: 500;
+  }
+
+  .rule > summary:hover {
+    color: var(--primary);
+  }
+
+  .rule > :not(summary) {
+    margin-left: 1.25rem;
+  }
+
+  .rule__date {
+    color: var(--secondary);
+    font-size: var(--text-tiny);
+    font-weight: 400;
+  }
+
+  .disclosure > summary {
+    padding: 0.75rem 0;
+    color: var(--primary);
+    font-size: var(--text-tiny);
+  }
+
+  .entry {
+    margin-bottom: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--tertiary);
+  }
+
+  .entry__title {
+    margin: 0 0 0.25rem;
+    color: var(--primary);
+  }
+
+  .entry__meta {
+    margin-bottom: 0.5rem;
+    color: var(--secondary);
+    font-size: var(--text-tiny);
+  }
+
+  .terminal {
+    margin-bottom: 0.25rem;
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .terminal code {
+    white-space: pre-wrap;
+  }
+
   // --- misc ----------------------------------------------------------------
 
   // Pandoc emits display math as a raw $$...$$ span, with no MathJax on the

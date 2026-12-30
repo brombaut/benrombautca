@@ -42,6 +42,7 @@ const SERIES_EMOJI = {
 const POST_EMOJI = {
   "20260710_aiware_observability": "🔭",
   "coding-agent-architectures": "🤖",
+  "20261230_agent_setup": "🧰",
 };
 
 const DEFAULT_EMOJI = "📝";
@@ -85,8 +86,10 @@ function firstImage(body) {
   return match ? match[1] : null;
 }
 
+// Text in collapsed <details> is optional reading, so it isn't counted.
 function readingMinutes(body) {
-  const words = body.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  const visible = body.replace(/<details[\s\S]*?<\/details>/g, " ");
+  const words = visible.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 

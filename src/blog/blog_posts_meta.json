@@ -374,5 +374,13 @@
         "_description": "How I built a terminal coding agent in Rust, from a chat loop to a lead agent with a crew: the tools, the approvals, what fills the context, and the parts I changed or took out.",
         "_show": true,
         "_archived": false
+    },
+    {
+        "_id": "20261230_agent_setup",
+        "_title": "My Coding Agent Setup",
+        "_createdAt": "2026-12-30T00:00:00.000Z",
+        "_description": "The instructions and skills my coding agents use on every project.",
+        "_show": true,
+        "_archived": false
     }
 ]
