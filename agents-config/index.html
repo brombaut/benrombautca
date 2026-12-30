@@ -255,13 +255,13 @@ h2 { margin-top: 4rem; }
 <main class="content">
 <h1 id="overview">Agent setup</h1>
 <p class="lede">The instructions and skills my coding agents use on every project.</p>
-<p>I use Claude Code and Codex. Both read the same files from one Git repository, so a rule or skill is written once and applies in both.</p>
+<p>I use several coding agents, including Claude Code, Codex and <a href="https://www.benrombaut.ca/blog/20261208_building_mr_pip/">Mr. Pip</a>, the one I built myself. They read the same files from one Git repository, so a rule or skill is written once and applies in all of them.</p>
 <div class="article-body"><table>
 <thead><tr><th>Part</th><th>What it does</th><th>How the agents get it</th></tr></thead>
 <tbody>
-<tr><td><a href="#instructions">Instructions</a></td><td>38 named rules, plus notes on tools and writing style. Loaded at the start of every session.</td><td>Codex reads <code>AGENTS.md</code> through a link. Claude Code imports it from <code>CLAUDE.md</code>.</td></tr>
-<tr><td><a href="#skills">Skills</a></td><td>19 sets of instructions for particular tasks, loaded only when needed.</td><td>Both read the <code>skills</code> folder. Claude Code needs one link per skill.</td></tr>
-<tr><td><a href="#status-lines">Status lines</a></td><td>The line in the terminal that shows the project, model, context used and usage limits.</td><td>A setup script writes them into each tool's settings.</td></tr>
+<tr><td><a href="#instructions">Instructions</a></td><td>38 named rules, plus notes on tools and writing style. Loaded at the start of every session.</td><td>Mr. Pip reads <code>AGENTS.md</code> directly. Codex reads it through a link. Claude Code imports it from <code>CLAUDE.md</code>.</td></tr>
+<tr><td><a href="#skills">Skills</a></td><td>19 sets of instructions for particular tasks, loaded only when needed.</td><td>Mr. Pip and Codex read the <code>skills</code> folder directly. Claude Code needs one link per skill.</td></tr>
+<tr><td><a href="#status-lines">Status lines</a></td><td>The line in the terminal that shows the project, model, context used and usage limits.</td><td>A setup script writes them into the Claude Code and Codex settings.</td></tr>
 </tbody></table></div>
 <p>Rules for one machine or for work go in a separate file that is not in the repository and not shown here.</p>
 <p><button class="button" type="button" id="toggle">Expand everything</button></p>
