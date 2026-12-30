@@ -366,5 +366,13 @@
         "_description": "Q3 had less experimenting in it than the earlier quarters. I tried OpenCode in July, spent August using AI to get through work without looking closely at how, and changed jobs in September. Claude Code is my default again, and the daily and weekly summaries from Q2 are still in use.",
         "_show": true,
         "_archived": false
+    },
+    {
+        "_id": "20261230_building_mr_pip",
+        "_title": "Building Mr. Pip, My Own Coding Agent",
+        "_createdAt": "2026-12-30T00:00:00.000Z",
+        "_description": "How I built a terminal coding agent in Rust, from a chat loop to a lead agent with a crew: the tools, the approvals, what fills the context, and the parts I changed or took out.",
+        "_show": true,
+        "_archived": false
     }
 ]

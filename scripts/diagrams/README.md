@@ -49,6 +49,9 @@ python3 scripts/diagrams/render.py src/blog/content/images/learning-llms-3/moe-b
 or write a `d_*.py` for it and accept that the output will not be byte-identical to
 what is published.
 
+The 14 diagrams under `building-mr-pip` have no generator either. They are hand-written SVGs with
+no PNG copy, so edit them directly.
+
 Watch the build output. A line starting with `!!` means a string did not fit its
 container and the layout needs adjusting:
 
