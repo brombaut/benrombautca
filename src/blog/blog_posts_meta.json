@@ -368,9 +368,9 @@
         "_archived": false
     },
     {
-        "_id": "20261230_building_mr_pip",
+        "_id": "20261208_building_mr_pip",
         "_title": "Building Mr. Pip, My Own Coding Agent",
-        "_createdAt": "2026-12-30T00:00:00.000Z",
+        "_createdAt": "2026-12-08T00:00:00.000Z",
         "_description": "How I built a terminal coding agent in Rust, from a chat loop to a lead agent with a crew: the tools, the approvals, what fills the context, and the parts I changed or took out.",
         "_show": true,
         "_archived": false
