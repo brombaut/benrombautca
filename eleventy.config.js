@@ -20,6 +20,11 @@ module.exports = function eleventyConfig(config) {
     })
     : value));
 
+  // Both used by src/feed.njk only. Atom needs full timestamps, and feed readers
+  // don't resolve root-relative links reliably.
+  config.addFilter("isoDateTime", (value) => new Date(value).toISOString());
+  config.addFilter("absoluteUrls", (html, siteUrl) => html.replace(/(\s(?:src|href)=")\//g, `$1${siteUrl}/`));
+
   // --- static assets --------------------------------------------------------
   // These were CopyPlugin patterns in vue.config.js. The image directories live
   // next to the content that references them, and are served from a flat path at

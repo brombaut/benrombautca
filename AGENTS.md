@@ -100,6 +100,7 @@ benrombautca/
 │   ├── hiking.njk             # Hiking page
 │   ├── 404.njk                # Builds /404.html
 │   ├── sitemap.njk            # Builds /sitemap.xml
+│   ├── feed.njk               # Builds /feed.xml, the blog's Atom feed
 │   ├── assets/                # Fonts, images, publications PDFs
 │   ├── blog/                  # Blog JSON + the content pipeline
 │   │   └── content/           # Blog post sources (MD) and converted (HTML)
@@ -133,7 +134,7 @@ computation happens once per build, not per render:
 | `hikes.json`, `races.json`, `publications.json`, `aboutMe.json` | Hand-authored content, migrated out of the old `.ts` files |
 | `blog.js` | Merges `blog_posts_meta.json` + `blog_posts_content.json`; series parsing, emoji, reading time, sorting, the `all` / `listed` split, each series post's `seriesPrevious` / `seriesNext`, and a build failure on an unknown series name or a duplicate part (#555) |
 | `books.js` | Splits `all_books_flattened.json` by shelf and groups read books by year. Exports only `readByYear` and `currentlyReading`; the to-read shelf is deliberately not shown |
-| `outdoors.js` | Hikes and races, sorted newest first; the 46er count and the upcoming-race list; each carousel image's width and height, read from its WebP header (#557) |
+| `outdoors.js` | Hikes and races, sorted newest first; the 46er count; each carousel image's width and height, read from its WebP header (#557) |
 | `news.js` | The home page News list: the 5 newest dated items across listed blog posts, publications, hikes, past races and `milestones.json`. Books are left out on purpose |
 | `milestones.json` | Hand-authored one-off events for News that no other file records, e.g. job changes |
 | `site.js` | Site title, description, canonical URL, author, role, ClustrMaps script src |
@@ -173,15 +174,22 @@ prefix real post ids have, so they can't be mapped to a post).
 It is a real 404 page, not the old SPA-routing hack.
 
 `src/sitemap.njk` generates `/sitemap.xml` from `collections.all` at build time,
-so it can't drift. The hand-maintained `public/sitemap.xml` is gone.
+so it can't drift. The hand-maintained `public/sitemap.xml` is gone. Archived
+posts are left out, and `base.njk` marks their pages `noindex` (#562); the pages
+themselves stay so old links keep working.
 `blog-post.njk` sets `pagination.addAllPagesToCollections: true` so every post
 reaches that collection. `public/robots.txt` points at
 `https://www.benrombaut.ca/sitemap.xml`, which is still correct.
 
+`src/feed.njk` generates `/feed.xml`, an Atom feed with the full text of every
+listed post (#559). The `absoluteUrls` filter in `eleventy.config.js` makes its
+root-relative links absolute.
+
 ### Shared Markup
 Shared markup lives in `src/_includes/` as layouts and partials:
 - `base.njk` - The HTML shell: head, canonical link, og/twitter tags, stylesheet
-  link, ClustrMaps script. Includes `topbar.njk` and `sidebar.njk` around the
+  link, ClustrMaps script. A post's link preview uses its first image; every
+  other page uses the headshot (#561). Includes `topbar.njk` and `sidebar.njk` around the
   page body
 - `sidebar.njk` - The left sidebar shown above 782px; loops over `nav.items`
 - `topbar.njk` - The mobile top bar below 782px: a `<details>` disclosure menu
@@ -401,7 +409,7 @@ npm run build
 Runs `rm -rf dist` and then `eleventy`. Outputs to `dist/`:
 - One HTML file per page, no JS bundle
 - `styles/main.css`, compiled and minified from `src/styles/main.scss`
-- `sitemap.xml`, generated from the page list, and `404.html`
+- `sitemap.xml`, generated from the page list, `feed.xml` and `404.html`
 - Copied static assets (CNAME, favicon, robots.txt, images, PDFs)
 
 Sass is compiled *through* Eleventy (a custom extension in `eleventy.config.js`)
@@ -482,12 +490,15 @@ against the real nested paths (#544). What runs:
   top bar menu opens and navigates with no JavaScript
 - Nothing overflows horizontally at 390px, on every section page and two
   content-heavy posts
-- Every blog post URL in the sitemap is built with a body (most posts are
-  unlisted, so the index alone doesn't cover them)
+- Every shown post in `blog_posts_meta.json` is built with a body (most posts are
+  archived, so the index alone doesn't cover them), and only archived ones are
+  `noindex`
+- Link previews use a post's own first image, and the headshot elsewhere
+- `/feed.xml` parses as XML and has one entry per listed post
 - A series post links the previous and next parts of its series, and the first part has no previous link
 - A photo carousel steps forward and back with its buttons and wraps at both ends, on desktop and at 390px
-- Every old hash URL redirects to its real path, `/sitemap.xml` has no hash URLs,
-  and `/404.html` renders
+- Every old hash URL redirects to its real path, `/sitemap.xml` lists exactly
+  the section pages and listed posts, and `/404.html` renders
 - Any `console.error`, uncaught exception, or failed same-origin request
   (CSS, images, PDFs) fails the run
 
@@ -552,7 +563,8 @@ nothing on the site linked them after the rewrite, so `src/assets/resumes/` and
 its passthrough-copy entry were removed. Re-adding them means adding the link too.
 
 ### Planned Work
-- **Filter blog posts by tag**: Planned
+- ~~**Filter blog posts by tag**~~: not planned. Tags were removed from the blog on
+  purpose (#504)
 - **Consider moving Blog-Syncer to cloud**: Under consideration
 - ~~**Change router to HTML5 mode**~~: obsolete. The rewrite has no router. Real
   nested paths, the hash redirects, `404.html` and the generated sitemap landed

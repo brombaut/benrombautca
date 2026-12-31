@@ -27,6 +27,12 @@ const samplePosts = [
   "/blog/20260904_learning_llms_2_architecture_variations/",
 ];
 
+// Every post that gets a page, and the subset that isn't archived.
+const shownPosts: { _id: string; _show: boolean; _archived: boolean }[] = JSON.parse(
+  fs.readFileSync("src/blog/blog_posts_meta.json", "utf8"),
+).filter((post: { _show: boolean }) => post._show);
+const listedPosts = shownPosts.filter((post) => !post._archived);
+
 const MOBILE = { width: 390, height: 844 };
 
 // Console errors that are known and harmless. Add a substring here, with a
@@ -176,16 +182,57 @@ test("the blog index lists posts and links to pages that exist", async ({ page }
   ).toBeGreaterThan(3);
 });
 
-// A post page that fails to build is invisible from the index (most posts are
-// unlisted), so walk every post URL the sitemap advertises instead.
-test("every blog post URL in the sitemap is built", async ({ page }) => {
-  const xml = await (await page.request.get("/sitemap.xml")).text();
-  const posts = [...xml.matchAll(/<loc>[^<]*(\/blog\/[^<]+\/)<\/loc>/g)].map((m) => m[1]);
-  expect(posts.length, "posts are in the sitemap").toBe(48);
-  for (const url of posts) {
+// A post page that fails to build is invisible from the index and the sitemap
+// (most posts are archived), so walk every post in the metadata instead. Only
+// archived posts are hidden from search engines (#562).
+test("every blog post is built, and only archived ones are noindex", async ({ page }) => {
+  expect(listedPosts.length, "some posts are listed").toBeGreaterThan(0);
+  expect(shownPosts.length, "some posts are archived").toBeGreaterThan(listedPosts.length);
+  for (const post of shownPosts) {
+    const url = `/blog/${post._id}/`;
     const res = await page.request.get(url);
     expect(res.ok(), `${url} is built`).toBe(true);
-    expect(await res.text(), `${url} has a body`).toContain("article-body");
+    const html = await res.text();
+    expect(html, `${url} has a body`).toContain("article-body");
+    expect(html.includes('<meta name="robots" content="noindex">'), `${url} noindex`).toBe(post._archived);
+  }
+});
+
+// #561. A post previews with its own first image, everything else the headshot.
+test("link previews use the post's own image when it has one", async ({ page }) => {
+  const preview = async (url: string) => {
+    await page.goto(url);
+    const image = await page.locator("meta[property='og:image']").getAttribute("content") as string;
+    const card = await page.locator("meta[name='twitter:card']").getAttribute("content");
+    expect((await page.request.get(new URL(image).pathname)).ok(), `${image} is served`).toBe(true);
+    return [new URL(image).pathname, card];
+  };
+  expect(await preview("/blog/20261208_building_mr_pip/")).toEqual(["/blog-images/building-mr-pip/mr-pip.webp", "summary_large_image"]);
+  expect(await preview("/blog/20220626_titanic_dataset/")).toEqual(["/images/benrombaut.webp", "summary"]);
+  expect(await preview("/")).toEqual(["/images/benrombaut.webp", "summary"]);
+});
+
+// #559. The browser's own XML parser checks that the feed is well formed.
+test("the Atom feed has one entry per listed post", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("link[type='application/atom+xml']")).toHaveAttribute("href", "/feed.xml");
+  const res = await page.request.get("/feed.xml");
+  expect(res.ok(), "feed.xml is served").toBe(true);
+  const feed = await page.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    return {
+      errors: doc.querySelectorAll("parsererror").length,
+      ids: [...doc.querySelectorAll("entry > id")].map((id) => id.textContent),
+      bodies: [...doc.querySelectorAll("entry > content")].map((c) => c.textContent as string),
+    };
+  }, await res.text());
+  expect(feed.errors, "parses as XML").toBe(0);
+  expect([...feed.ids].sort()).toEqual(
+    listedPosts.map((post) => `https://www.benrombaut.ca/blog/${post._id}/`).sort(),
+  );
+  for (const body of feed.bodies) {
+    expect(body.length, "entry has a body").toBeGreaterThan(0);
+    expect(body, "no root-relative links").not.toMatch(/\s(?:src|href)="\//);
   }
 });
 
@@ -336,9 +383,12 @@ test("the sitemap is generated from the page list", async ({ page }) => {
   expect(res.ok(), "sitemap.xml is served").toBe(true);
   const xml = await res.text();
   expect(xml, "no stale hash URLs").not.toContain("/#/");
-  expect(xml).toContain("<loc>https://www.benrombaut.ca/blog/20210624_deploy_ghpages_actions/</loc>");
-  // Every built page, and nothing else: 7 sections plus one page per post.
-  expect(xml.match(/<url>/g)?.length).toBe(55);
+  // Every section and listed post, and nothing else: archived posts are left out.
+  const urls = [...xml.matchAll(/<loc>https:\/\/www\.benrombaut\.ca([^<]*)<\/loc>/g)].map((m) => m[1]);
+  expect(urls.sort()).toEqual([
+    ...sections.map(([, url]) => url),
+    ...listedPosts.map((post) => `/blog/${post._id}/`),
+  ].sort());
 });
 
 test("404.html is a real page with a way back", async ({ page }) => {
